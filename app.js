@@ -128,18 +128,19 @@
     const valid=['marketplace','wallet','sessions','mentor'].includes(name)?name:'marketplace';$$('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${valid}`));$$('.nav-item').forEach(v=>v.classList.toggle('active',v.dataset.nav===valid));window.scrollTo({top:document.querySelector('.app-shell').offsetTop-8,behavior:'smooth'});
   }
   function openBooking(offerId){
-    const o=offer(offerId);if(!o)return;openOfferId=offerId;$('#dialogTitle').textContent=o.title;$('#dialogSub').textContent=`${o.duration} minutes with ${person(o.mentorId).name} · ${o.cost} credits`;
+    const o=offer(offerId);if(!o)return;openOfferId=offerId;$('#dialogMessage').textContent='';$('#dialogTitle').textContent=o.title;$('#dialogSub').textContent=`${o.duration} minutes with ${person(o.mentorId).name} · ${o.cost} credits`;
     const slots=availableSlots(o);$('#dialogSlots').innerHTML=slots.length?slots.map(slot=>`<button class="slot-option" data-slot="${escapeHtml(slot)}"><span><strong>${formatDateTime(slot)}</strong><small>${o.duration} minute session</small></span><span>Book ↗</span></button>`).join(''):'<div class="empty-inline">No upcoming slots available. Check back soon.</div>';
     if(typeof $('#bookingDialog').showModal==='function')$('#bookingDialog').showModal();else toast('Your browser does not support the booking dialog.','error');
   }
+  function bookingError(message){$('#dialogMessage').textContent=message;toast(message,'error');}
   function book(offerId,slot){
-    const o=offer(offerId);if(!o){toast('This offer is no longer available.','error');return false;}
+    const o=offer(offerId);if(!o){bookingError('This offer is no longer available.');return false;}
     const learnerId=currentMember, start=new Date(slot).getTime(), end=start+o.duration*60000;
-    if(o.mentorId===learnerId){toast('You cannot book your own offer. Switch to another member to book it.','error');return false;}
-    if(balance(learnerId)<o.cost){toast(`Not enough credits. You have ${balance(learnerId)}; this session costs ${o.cost}.`,'error');return false;}
-    if(start<=now()||!o.slots.includes(slot)||state.bookings.some(b=>b.offerId===o.id&&b.slot===slot&&b.status==='Booked')){toast('That slot is unavailable. Choose another open time.','error');return false;}
-    const active=activeBookingsFor(learnerId);if(active.length>=3){toast('Booking limit reached. You can have up to 3 active sessions.','error');return false;}
-    if(active.some(b=>{const other=offer(b.offerId),a=new Date(b.slot).getTime(),z=a+other.duration*60000;return start<z&&a<end;})){toast('This session overlaps another active booking. Choose a different time.','error');return false;}
+    if(o.mentorId===learnerId){bookingError('You cannot book your own offer. Switch to another member to book it.');return false;}
+    if(balance(learnerId)<o.cost){bookingError(`Not enough credits. You have ${balance(learnerId)}; this session costs ${o.cost}.`);return false;}
+    if(start<=now()||!o.slots.includes(slot)||state.bookings.some(b=>b.offerId===o.id&&b.slot===slot&&b.status==='Booked')){bookingError('That slot is unavailable. Choose another open time.');return false;}
+    const active=activeBookingsFor(learnerId);if(active.length>=3){bookingError('Booking limit reached. You can have up to 3 active sessions.');return false;}
+    if(active.some(b=>{const other=offer(b.offerId),a=new Date(b.slot).getTime(),z=a+other.duration*60000;return start<z&&a<end;})){bookingError('This session overlaps another active booking. Choose a different time.');return false;}
     const booking={id:uid('SS'),offerId:o.id,learnerId,slot,credits:o.cost,status:'Booked',createdAt:new Date().toISOString(),rating:null};state.bookings.push(booking);ledgerEntry(learnerId,'booking',-o.cost,booking,`Booked · ${o.title}`);save();renderAll();$('#bookingDialog').close();toast(`Booked! Your booking ID is ${booking.id}.`);showView('sessions');return true;
   }
   function cancel(bookingId){

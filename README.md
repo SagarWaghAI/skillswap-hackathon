@@ -35,4 +35,4 @@ Booking validation and wallet changes use one state model. Cancellations follow 
 
 ChatGPT (Codex) was used for coding assistance and code review.
 
-See [Submission-Note.md](Submission-Note.md) for the hackathon submission checklist.
+See [Submission-Note.md](Submission-Note.md) for the hackathon checklist and browser self-check.
