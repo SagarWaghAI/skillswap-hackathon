@@ -14,12 +14,22 @@
 
 ChatGPT (Codex) was used for coding assistance and review.
 
+## Browser self-check
+
+- Public Pages link loads and shows the roll number and all 12 starter offers.
+- Search, category and level filters, sorting, and member switching work together.
+- A booking deducted 3 credits, created a booking ID, and remained after refresh.
+- Cancelling more than two hours before start restored the full 3 credits and released the slot.
+- Cancelling a 3-credit booking inside two hours refunded 1 credit, rounded down.
+- A new offer was created and appeared for another demo member to book.
+- Attempting to complete the booking before its start time was blocked.
+
 ## Known limitations
 
-- The demo uses fictional members and sample marketplace ratings.
-- Data is stored in the current browser profile's local storage; it is not shared across browsers or devices.
+- Demo members and sample marketplace ratings are fictional.
+- Data is saved in the current browser profile's local storage; it is not shared across browsers or devices.
 - This static demo has no sign-in or server-side database.
 
 ## Live link
 
-To be added after public deployment.
+https://sagarwaghai.github.io/skillswap-hackathon/
